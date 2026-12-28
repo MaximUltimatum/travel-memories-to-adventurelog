@@ -9,15 +9,14 @@ Archive someone's journeys in `https://travel.maximstroud.de` so they can be ret
 
 ## Start (ask before writing)
 
-1. **Person's name** — whose travels these are (for account check and final summary only; no name prefix on collections, since each person has their own user).
-2. **Transcript file path** — read the entire file.
-3. **API key** for that person's account — prefer `~/.secrets/adventurelog-<person-slug>-api-key` (`chmod 600`) or `ADVENTURELOG_API_KEY`. If pasted in chat, save it there immediately with `chmod 600`; never echo it or put it in notes or skill files.
+1. **Transcript file path** — read the entire file.
+2. **API key** for that person's account — prefer `~/.secrets/adventurelog-<person-slug>-api-key` (`chmod 600`) or `ADVENTURELOG_API_KEY`. If pasted in chat, save it there immediately with `chmod 600`; never echo it or put it in notes or skill files.
 
 Skip anything already supplied.
 
 ## Account & sharing
 
-`python3 <skill-dir>/scripts/al_api.py --key-file ~/.secrets/adventurelog-<person-slug>-api-key GET /api/account/` — verify whose account it is (confirm with the user if it doesn't match the named person). **Share every collection with Milien** (`username: veymax`; resolve UUID via `GET /api/users/veymax/`, fallback `c9c04422-d936-4165-9157-3ac3a818de3c`) as `editor`: check `GET /api/collections/<id>/sharing/`, then `POST /api/collections/<id>/invites/` with `{"user": "<uuid>", "role": "editor"}` for the folder and every trip. Invites stay pending until accepted — report that. Skip if already signed in as Milien.
+`python3 <skill-dir>/scripts/al_api.py --key-file ~/.secrets/adventurelog-<person-slug>-api-key GET /api/account/` — verify the key works. **Share every collection with Milien** (`username: veymax`; resolve UUID via `GET /api/users/veymax/`, fallback `c9c04422-d936-4165-9157-3ac3a818de3c`) as `editor`: check `GET /api/collections/<id>/sharing/`, then `POST /api/collections/<id>/invites/` with `{"user": "<uuid>", "role": "editor"}` for the folder and every trip. Invites stay pending until accepted — report that. Skip if already signed in as Milien.
 
 ## Archival rule: fill gaps, don't sweat precision
 
@@ -37,4 +36,4 @@ This is for keepsakes, not legal records. When a date, duration, day order or ti
    - `POST /api/images/import-from-urls/` with 1–2 well-titled Wikipedia photos on major locations.
    - Invite Milien as `editor` to the folder and every trip.
    Work trip by trip; on `400 validation_error`, fix `fields` and retry once.
-4. **Verify & report** — `GET /api/collections/<id>/` for each collection; report person, collection IDs, record counts, pending Milien invites, and the approximate details you filled in so the user knows what might need correcting.
+4. **Verify & report** — `GET /api/collections/<id>/` for each collection; report collection IDs, record counts, pending Milien invites, and the approximate details you filled in so the user knows what might need correcting.
