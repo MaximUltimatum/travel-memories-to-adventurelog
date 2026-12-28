@@ -1,4 +1,4 @@
-# AdventureLog API cheat sheet (v0.14.0, travel.maximstroud.de)
+# AdventureLog API cheat sheet (v0.14.0)
 
 Source of truth: `GET /api/schema/` (OpenAPI JSON; Swagger UI at `/api/docs/`, ReDoc at `/api/docs/redoc/`).
 Use `scripts/al_api.py` for all calls. Every path ends with `/`. Errors are JSON:
@@ -8,7 +8,7 @@ Nested child lists (days, itinerary items) are plain arrays.
 
 ## Auth and account
 - `GET /api/account/` — verify the key and identify whose account it is (`user.uuid`, `username`, `first_name`, `last_name`).
-- `GET /api/users/<username>/` — resolve another user's `user.uuid` (e.g. `veymax` = Milien, `c9c04422-d936-4165-9157-3ac3a818de3c`).
+- `GET /api/users/<username>/` — resolve another user's `user.uuid`; use `share_username` / `share_user_uuid` from `config.sample.json` (`al_api.py --print-config`) for the configured sharing target.
 - Header: `X-API-Key: al_...` (handled by the helper). Never put the key in skill files, notes, or prompts.
 
 ## Collections

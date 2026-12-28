@@ -1,11 +1,11 @@
 ---
 name: Transcript to AdventureLog
-description: Turn a conversation transcript about someone's travels into a rich archival set of AdventureLog collections, trips, day plans, locations, visits, notes and photos on travel.maximstroud.de
+description: Turn a conversation transcript about someone's travels into a rich archival set of AdventureLog collections, trips, day plans, locations, visits, notes and photos on an AdventureLog instance
 ---
 
 # Transcript to AdventureLog
 
-Archive someone's journeys in `https://travel.maximstroud.de` so they can be retraced someday. Read the transcript, fill in every field you reasonably can. Use `scripts/al_api.py` (relative to this skill's base directory) for all calls — it sets `X-API-Key`, handles `--all` pagination, and keeps the key out of shell history. `references/api-cheatsheet.md` has exact payloads and enums; do not load `/api/schema/` (it is huge).
+Archive someone's journeys in AdventureLog so they can be retraced someday. Read the transcript, fill in every field you reasonably can. Use `scripts/al_api.py` (relative to this skill's base directory) for all calls — it sets `X-API-Key`, handles `--all` pagination, reads non-secret defaults from `config.sample.json` (overridable with a local `config.json`), and keeps the key out of shell history. Run `al_api.py --print-config` to see the configured server origin and sharing target. `references/api-cheatsheet.md` has exact payloads and enums; do not load `/api/schema/` (it is huge).
 
 ## Start (ask before writing)
 
@@ -16,7 +16,7 @@ Skip anything already supplied.
 
 ## Account & sharing
 
-`python3 <skill-dir>/scripts/al_api.py --key-file ~/.secrets/adventurelog-<person-slug>-api-key GET /api/account/` — verify the key works. **Share every collection with Milien** (`username: veymax`; resolve UUID via `GET /api/users/veymax/`, fallback `c9c04422-d936-4165-9157-3ac3a818de3c`) as `editor`: check `GET /api/collections/<id>/sharing/`, then `POST /api/collections/<id>/invites/` with `{"user": "<uuid>", "role": "editor"}` for the folder and every trip. Invites stay pending until accepted — report that. Skip if already signed in as Milien.
+`python3 <skill-dir>/scripts/al_api.py --key-file ~/.secrets/adventurelog-<person-slug>-api-key GET /api/account/` — verify the key works. Take `share_username`, `share_user_uuid` and `share_role` from `config.sample.json` (or `al_api.py --print-config`), resolving the UUID via `GET /api/users/<share_username>/` with `share_user_uuid` as fallback. **Share every collection with that configured user as `share_role`**: check `GET /api/collections/<id>/sharing/`, then `POST /api/collections/<id>/invites/` with `{"user": "<uuid>", "role": "<share_role>"}` for the folder and every trip. Invites stay pending until accepted — report that. Skip if already signed in as the configured user.
 
 ## Archival rule: fill gaps, don't sweat precision
 
@@ -34,6 +34,6 @@ This is for keepsakes, not legal records. When a date, duration, day order or ti
    - `POST /api/lodgings/`, `/api/transportations/`, `/api/notes/`, `/api/checklists/`, `/api/activities/` with `collection: <trip_id>`; notes hold quotes/anecdotes.
    - `POST /api/collections/<cid>/itinerary-items/` to place stops, stays, journeys, notes and checklists on `day_index` in `order`, with times/`span_end_index` when known and `is_global: true` for trip-wide items.
    - `POST /api/images/import-from-urls/` with 1–2 well-titled Wikipedia photos on major locations.
-   - Invite Milien as `editor` to the folder and every trip.
+   - Invite the configured sharing user (with `share_role`) to the folder and every trip.
    Work trip by trip; on `400 validation_error`, fix `fields` and retry once.
-4. **Verify & report** — `GET /api/collections/<id>/` for each collection; report collection IDs, record counts, pending Milien invites, and the approximate details you filled in so the user knows what might need correcting.
+4. **Verify & report** — `GET /api/collections/<id>/` for each collection; report collection IDs, record counts, pending invites for the configured sharing user, and the approximate details you filled in so the user knows what might need correcting.

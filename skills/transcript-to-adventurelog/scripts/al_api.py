@@ -5,10 +5,14 @@ Reads the API key from ADVENTURELOG_API_KEY, --key-file, or
 ~/.secrets/adventurelog-api-key (in that order) and never prints it.
 
 Usage:
+  python3 al_api.py --print-config
   python3 al_api.py GET /api/account/
   python3 al_api.py --all GET /api/collections/?page_size=100
   python3 al_api.py POST /api/collections/ --data '{"name": "..."}'
   python3 al_api.py POST /api/locations/ --data-file /tmp/opencode/location.json
+
+Non-secret defaults (server origin, sharing target) come from config.sample.json
+in the skill directory, optionally overridden by a local config.json.
 """
 
 import argparse
@@ -18,8 +22,27 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+from pathlib import Path
 
-DEFAULT_BASE = "https://travel.maximstroud.de"
+SKILL_DIR = Path(__file__).resolve().parent.parent
+SAMPLE_CONFIG = SKILL_DIR / "config.sample.json"
+LOCAL_CONFIG = SKILL_DIR / "config.json"
+
+
+def load_config():
+    """Non-secret defaults from config.sample.json, optionally overridden by config.json."""
+    config = {}
+    for path in (SAMPLE_CONFIG, LOCAL_CONFIG):
+        if path.is_file():
+            try:
+                config.update(json.loads(path.read_text(encoding="utf-8")))
+            except (OSError, ValueError) as exc:
+                die(f"Could not read {path}: {exc}")
+    return config
+
+
+CONFIG = load_config()
+DEFAULT_BASE = CONFIG.get("base_url", "")
 DEFAULT_KEY_FILE = os.path.expanduser("~/.secrets/adventurelog-api-key")
 
 
@@ -76,15 +99,22 @@ def request(method, url, key, body=None):
 
 def main():
     p = argparse.ArgumentParser(description="Call the AdventureLog API with X-API-Key auth.")
-    p.add_argument("method", help="GET, POST, PUT, PATCH, DELETE")
-    p.add_argument("path", help="API path, e.g. /api/collections/ (trailing slash required)")
+    p.add_argument("method", nargs="?", help="GET, POST, PUT, PATCH, DELETE")
+    p.add_argument("path", nargs="?", help="API path, e.g. /api/collections/ (trailing slash required)")
     p.add_argument("--data", help="JSON request body as a string")
     p.add_argument("--data-file", help="Path to a JSON request body file")
     p.add_argument("--key-file", help="Path to a file containing the API key")
-    p.add_argument("--base-url", default=DEFAULT_BASE, help=f"Server origin (default: {DEFAULT_BASE})")
+    p.add_argument("--base-url", default=DEFAULT_BASE, help="Server origin (default: from config.sample.json)")
     p.add_argument("--all", action="store_true", help="Follow pagination (next) on GET list endpoints")
     p.add_argument("--dry-run", action="store_true", help="Print the request without sending it")
+    p.add_argument("--print-config", action="store_true", help="Print non-secret defaults from the config files")
     args = p.parse_args()
+
+    if args.print_config:
+        print(json.dumps(CONFIG, indent=2, ensure_ascii=False))
+        return
+    if not args.method or not args.path:
+        p.error("method and path are required (or use --print-config)")
 
     method = args.method.upper()
     body = None
