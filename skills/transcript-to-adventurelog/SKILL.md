@@ -1,11 +1,11 @@
 ---
 name: Transcript to AdventureLog
-description: Turn a conversation transcript about an older relative's travels into a rich archival set of AdventureLog collections, trips, day plans, locations, visits, notes and photos on travel.maximstroud.de
+description: Turn a conversation transcript about someone's travels into a rich archival set of AdventureLog collections, trips, day plans, locations, visits, notes and photos on travel.maximstroud.de
 ---
 
 # Transcript to AdventureLog
 
-Archive older relatives' journeys in `https://travel.maximstroud.de` so they can be retraced someday. Read the transcript, fill in every field you reasonably can, and write it down as fact. Use `scripts/al_api.py` (relative to this skill's base directory) for all calls — it sets `X-API-Key`, handles `--all` pagination, and keeps the key out of shell history. `references/api-cheatsheet.md` has exact payloads and enums; do not load `/api/schema/` (it is huge).
+Archive someone's journeys in `https://travel.maximstroud.de` so they can be retraced someday. Read the transcript, fill in every field you reasonably can. Use `scripts/al_api.py` (relative to this skill's base directory) for all calls — it sets `X-API-Key`, handles `--all` pagination, and keeps the key out of shell history. `references/api-cheatsheet.md` has exact payloads and enums; do not load `/api/schema/` (it is huge).
 
 ## Start (ask before writing)
 
